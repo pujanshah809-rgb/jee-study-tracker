@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Personal JEE study and backlog tracker">
+<link rel="manifest" href="manifest.webmanifest">
+<title>JEE Study Tracker</title>
+<style>
+:root{--bg:#0b1220;--panel:#131e30;--panel2:#1a2940;--text:#edf3fc;--muted:#9aabc2;--line:#293951;--accent:#78a9ff;--green:#45c99a;--amber:#f4bd62;--red:#ff7c86}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101b2d,#0b1220 48%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+header{padding:22px 18px 14px;max-width:900px;margin:auto}h1{font-size:24px;margin:0 0 5px;letter-spacing:-.5px}header p{margin:0;color:var(--muted);font-size:13px}
+main{max-width:900px;margin:auto;padding:0 14px 100px}.tabs{display:flex;gap:8px;overflow:auto;padding:8px 0 14px;position:sticky;top:0;background:#0c1524;z-index:5}
+.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 14px;border-radius:999px;white-space:nowrap;font-weight:650}
+.tab.active{background:#29436b;border-color:#507bb7;color:white}
+.card{background:linear-gradient(145deg,var(--panel),#111b2b);border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0;box-shadow:0 8px 26px #0002}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--panel2);border:1px solid var(--line);padding:14px;border-radius:15px}.stat b{display:block;font-size:25px}.stat span{color:var(--muted);font-size:12px}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:0 0 6px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.subject{display:flex;align-items:center;gap:10px}.dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}.dot.chem{background:var(--amber)}.dot.math{background:#bd9bff}
+.progress{height:8px;background:#26354a;border-radius:20px;overflow:hidden;margin:10px 0}.progress i{display:block;height:100%;background:var(--green);border-radius:20px}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.primary{background:var(--accent);color:#081326;border:0;border-radius:12px;padding:11px 14px;font-weight:750}
+.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.danger{color:#ffabb1;border-color:#70404a}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.listitem{padding:12px 0;border-top:1px solid var(--line)}.listitem:first-child{border-top:0}
+input,select,textarea{width:100%;background:#0d1727;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:11px;margin:5px 0 10px}
+label{font-size:12px;color:var(--muted);display:block}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.check{display:flex;align-items:center;gap:10px}.check input{width:19px;height:19px;margin:0;accent-color:var(--green)}
+.badge{font-size:11px;border:1px solid var(--line);border-radius:99px;padding:4px 8px;color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:22px 10px}.hidden{display:none!important}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#0c1524ee;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:10}
+.bottom button{width:min(900px,100%)}
+.note{border-left:3px solid var(--amber);padding:9px 12px;background:#332a1b66;border-radius:0 10px 10px 0;color:#e8d4ae;font-size:12px;line-height:1.5}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.cards2{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+</style>
+</head>
+<body>
+<header><h1>JEE Study Tracker</h1><p>Small steps. Clear progress. JEE 2028.</p></header>
+<main>
+<nav class="tabs" aria-label="Sections">
+<button class="tab active" data-tab="dashboard">Overview</button>
+<button class="tab" data-tab="backlog">Backlog</button>
+<button class="tab" data-tab="today">Daily log</button>
+<button class="tab" data-tab="settings">Settings</button>
+</nav>
+<section id="dashboard">
+<div class="grid" id="stats"></div>
+<div class="card"><div class="row"><h2>Subject progress</h2><span class="badge">Live totals</span></div><div id="subjectProgress"></div></div>
+<div class="card"><h2>Next up</h2><div id="nextUp"></div></div>
+<div class="note">Progress is saved automatically on this device. Use Export backup regularly if you change phones or clear browser data.</div>
+</section>
+<section id="backlog" class="hidden">
+<div class="row"><h2>Backlog by subject</h2><button class="primary" id="addTaskBtn">+ Add</button></div>
+<div id="backlogList"></div>
+<div class="card">
+<h2>Add a lecture or task</h2>
+<form id="taskForm">
+<label>Subject</label><select id="subject"><option>Physics</option><option>Chemistry</option><option>Maths</option></select>
+<label>Chapter / topic</label><input id="chapter" placeholder="e.g. Thermodynamics" required>
+<div class="formgrid"><div><label>Lecture number</label><input id="lecture" type="number" min="1" value="1"></div><div><label>Task type</label><select id="kind"><option value="lecture">Lecture</option><option value="revision">Revision</option><option value="homework">Homework</option><option value="dpp">DPP / practice</option></select></div></div>
+<label>Notes (optional)</label><input id="notes" placeholder="Prerequisite, recording, etc.">
+<button class="primary" type="submit">Save task</button>
+</form></div>
+</section>
+<section id="today" class="hidden">
+<div class="card"><div class="row"><h2>Today's study log</h2><span class="badge" id="todayDate"></span></div>
+<label>What did you complete?</label><input id="logText" placeholder="e.g. Physics L2 + homework">
+<div class="formgrid"><div><label>Subject</label><select id="logSubject"><option>Physics</option><option>Chemistry</option><option>Maths</option><option>General</option></select></div><div><label>Study time (minutes)</label><input id="minutes" type="number" min="0" placeholder="e.g. 90"></div></div>
+<button class="primary" id="saveLog">Save today's entry</button></div>
+<div class="card"><h2>Recent activity</h2><div id="logs"></div></div>
+</section>
+<section id="settings" class="hidden">
+<div class="card"><h2>Starting backlog</h2><p class="small">The earlier chat contained some uncertain counts. These are editable estimates; correct them before relying on the dashboard.</p>
+<div class="formgrid"><div><label>Physics lectures</label><input id="pCount" type="number" min="0"></div><div><label>Chemistry lectures</label><input id="cCount" type="number" min="0"></div><div><label>Maths lectures</label><input id="mCount" type="number" min="0"></div><div><label>Revision hours (Physics)</label><input id="revHours" type="number" min="0" step=".5"></div></div>
+<button class="primary" id="saveCounts">Update counts</button></div>
+<div class="card"><h2>Backup & restore</h2><p class="small">Export a JSON backup before switching phones. Import it to restore your tracker.</p><div class="actions"><button class="secondary" id="export">Export backup</button><label class="secondary" style="display:inline-block;cursor:pointer">Import backup<input id="importFile" type="file" accept="application/json" hidden></label></div></div>
+<div class="card"><h2>Data controls</h2><p class="small">Stored in this browser on this device. Clearing site data may erase it.</p><button class="secondary danger" id="reset">Reset tracker</button></div>
+</section>
+<footer>JEE Study Tracker · Local device storage</footer>
+</main>
+<div class="bottom"><button class="primary" id="quickAdd">+ Quick add a missed class</button></div>
+<script>
+const KEY='jee-study-tracker-v1';
+const initial={
+ tasks:[
+  {id:1,subject:'Maths',chapter:'Relations & Functions',lecture:1,kind:'lecture',done:true,notes:'Completed with homework'},
+  {id:2,subject:'Maths',chapter:'Relations & Functions',lecture:2,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:3,subject:'Maths',chapter:'Relations & Functions',lecture:3,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:4,subject:'Maths',chapter:'Relations & Functions',lecture:4,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:5,subject:'Maths',chapter:'Relations & Functions',lecture:5,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:6,subject:'Maths',chapter:'Relations & Functions',lecture:6,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:7,subject:'Maths',chapter:'Binomial Theorem',lecture:1,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:8,subject:'Maths',chapter:'Binomial Theorem',lecture:2,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:9,subject:'Maths',chapter:'Binomial Theorem',lecture:3,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:10,subject:'Maths',chapter:'Binomial Theorem',lecture:4,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:11,subject:'Maths',chapter:'Binomial Theorem',lecture:5,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:12,subject:'Maths',chapter:'Binomial Theorem',lecture:6,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:13,subject:'Maths',chapter:'Binomial Theorem',lecture:7,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:14,subject:'Maths',chapter:'Binomial Theorem',lecture:8,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:15,subject:'Maths',chapter:'Binomial Theorem',lecture:9,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:16,subject:'Maths',chapter:'Straight Line',lecture:1,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:17,subject:'Maths',chapter:'Straight Line',lecture:2,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:18,subject:'Maths',chapter:'Circle',lecture:1,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:19,subject:'Maths',chapter:'Circle',lecture:2,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:20,subject:'Maths',chapter:'Parabola',lecture:1,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:21,subject:'Maths',chapter:'Parabola',lecture:2,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:22,subject:'Maths',chapter:'Parabola',lecture:3,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:23,subject:'Maths',chapter:'Parabola',lecture:4,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:24,subject:'Maths',chapter:'Parabola',lecture:5,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:25,subject:'Maths',chapter:'Parabola',lecture:6,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:26,subject:'Maths',chapter:'Parabola',lecture:7,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:27,subject:'Maths',chapter:'Parabola',lecture:8,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:28,subject:'Maths',chapter:'Ellipse',lecture:1,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  {id:29,subject:'Maths',chapter:'Ellipse',lecture:2,kind:'lecture',done:false,notes:'Original chapter backlog'},
+  ...Array.from({length:11},(_,i)=>({id:100+i,subject:'Chemistry',chapter:'Thermodynamics',lecture:i+1,kind:'lecture',done:false,notes:'Original chapter backlog'})),
+  ...Array.from({length:6},(_,i)=>({id:120+i,subject:'Chemistry',chapter:'Chemical Equilibrium',lecture:i+1,kind:'lecture',done:false,notes:'Original chapter backlog'})),
+  ...Array.from({length:4},(_,i)=>({id:130+i,subject:'Chemistry',chapter:'Ionic Equilibrium',lecture:i+1,kind:'lecture',done:false,notes:'Original chapter backlog'})),
+  ...Array.from({length:4},(_,i)=>({id:200+i,subject:'Physics',chapter:'Physics catch-up (verify topic)',lecture:i+1,kind:'lecture',done:false,notes:'Estimated newer backlog — verify and rename'})),
+  {id:210,subject:'Physics',chapter:'Physics revision (verify topic)',lecture:1,kind:'revision',done:false,notes:'2 hours pending'}
+ ],
+ logs:[], revisionHours:2
+};
+let state=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||structuredClone(initial)}catch(e){return structuredClone(initial)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function tasksFor(s){return state.tasks.filter(t=>t.subject===s&&t.kind==='lecture')}
+function count(s){return tasksFor(s).filter(t=>!t.done).length}
+function render(){
+ const total=state.tasks.filter(t=>t.kind==='lecture'&&!t.done).length,done=state.tasks.filter(t=>t.kind==='lecture'&&t.done).length;
+ document.getElementById('stats').innerHTML=`<div class="stat"><span>Pending lectures</span><b>${total}</b></div><div class="stat"><span>Completed lectures</span><b>${done}</b></div><div class="stat"><span>Physics revision</span><b>${state.revisionHours}h</b></div><div class="stat"><span>Completion</span><b>${done+total?Math.round(done/(done+total)*100):0}%</b></div>`;
+ document.getElementById('subjectProgress').innerHTML=['Physics','Chemistry','Maths'].map(s=>{let all=tasksFor(s),d=all.filter(t=>t.done).length,p=all.length?Math.round(d/all.length*100):0;return `<div class="listitem"><div class="row"><div class="subject"><i class="dot ${s==='Chemistry'?'chem':s==='Maths'?'math':''}"></i><b>${s}</b></div><span class="small">${all.length-d} pending · ${d} done</span></div><div class="progress"><i style="width:${p}%"></i></div></div>`}).join('');
+ let nxt=state.tasks.find(t=>!t.done&&t.kind==='lecture');
+ document.getElementById('nextUp').innerHTML=nxt?`<b>${esc(nxt.subject)} · ${esc(nxt.chapter)} L${nxt.lecture}</b><p class="small">${esc(nxt.notes)}</p><button class="secondary" onclick="markDone(${nxt.id})">Mark completed</button>`:'<p class="muted">No pending lecture tasks. Add your next class.</p>';
+ document.getElementById('backlogList').innerHTML=['Physics','Chemistry','Maths'].map(s=>{let ts=state.tasks.filter(t=>t.subject===s);return `<div class="card"><div class="row"><h2>${s}</h2><span class="badge">${ts.filter(t=>!t.done&&t.kind==='lecture').length} lectures pending</span></div>${ts.length?ts.map(t=>`<div class="listitem"><div class="row"><div style="min-width:0"><label class="check"><input type="checkbox" ${t.done?'checked':''} onchange="toggle(${t.id})"><span><b>${esc(t.chapter)}</b> ${t.kind==='lecture'?'L'+t.lecture:'· '+esc(t.kind)}</span></label><div class="small">${esc(t.notes)}</div></div><button class="secondary" onclick="removeTask(${t.id})">×</button></div></div>`).join(''):'<div class="empty">No tasks yet.</div>'}</div>`}).join('');
+ document.getElementById('todayDate').textContent=new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+ document.getElementById('logs').innerHTML=state.logs.length?state.logs.slice().reverse().slice(0,30).map(l=>`<div class="listitem"><b>${esc(l.text)}</b><div class="small">${esc(l.date)} · ${esc(l.subject)} · ${l.minutes||0} min</div></div>`).join(''):'<div class="empty">Your completed work will appear here.</div>';
+ document.getElementById('pCount').value=count('Physics');document.getElementById('cCount').value=count('Chemistry');document.getElementById('mCount').value=count('Maths');document.getElementById('revHours').value=state.revisionHours;
+}
+window.toggle=id=>{let t=state.tasks.find(x=>x.id===id);if(t){t.done=!t.done;if(t.done)state.logs.push({text:`Completed ${t.subject}: ${t.chapter} ${t.kind==='lecture'?'L'+t.lecture:t.kind}`,subject:t.subject,minutes:0,date:new Date().toLocaleDateString()});save()}};
+window.markDone=window.toggle;
+window.removeTask=id=>{if(confirm('Delete this task?')){state.tasks=state.tasks.filter(t=>t.id!==id);save()}};
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['dashboard','backlog','today','settings'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==b.dataset.tab));document.getElementById('quickAdd').style.display=b.dataset.tab==='backlog'?'none':'block'}));
+document.getElementById('taskForm').addEventListener('submit',e=>{e.preventDefault();state.tasks.push({id:Date.now(),subject:subject.value,chapter:chapter.value.trim(),lecture:+lecture.value||1,kind:kind.value,done:false,notes:notes.value.trim()});e.target.reset();save();document.querySelector('[data-tab="backlog"]').click()});
+document.getElementById('addTaskBtn').onclick=()=>document.getElementById('chapter').focus();
+document.getElementById('quickAdd').onclick=()=>{document.querySelector('[data-tab="backlog"]').click();document.getElementById('chapter').focus()};
+document.getElementById('saveLog').onclick=()=>{let t=logText.value.trim();if(!t)return alert('Enter what you completed.');state.logs.push({text:t,subject:logSubject.value,minutes:+minutes.value||0,date:new Date().toLocaleDateString()});logText.value='';minutes.value='';save()};
+document.getElementById('saveCounts').onclick=()=>{for(let [s,id] of [['Physics','pCount'],['Chemistry','cCount'],['Maths','mCount']]){let pending=+document.getElementById(id).value||0;let existing=tasksFor(s).filter(t=>!t.done);if(existing.length>pending){let remove=existing.length-pending;for(let t of existing.slice(-remove))state.tasks=state.tasks.filter(x=>x.id!==t.id)}else if(existing.length<pending){for(let i=0;i<pending-existing.length;i++)state.tasks.push({id:Date.now()+Math.random(),subject:s,chapter:'Unassigned backlog (edit task)',lecture:i+1,kind:'lecture',done:false,notes:'Please rename with the correct chapter'})}}state.revisionHours=+revHours.value||0;save();alert('Counts updated.')};
+document.getElementById('export').onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jee-study-tracker-backup.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.tasks)||!Array.isArray(x.logs))throw 0;state=x;save();alert('Backup restored.')}catch(err){alert('That backup file could not be read.')}};
+document.getElementById('reset').onclick=()=>{if(confirm('This will erase all tracker data on this device. Export a backup first. Continue?')){state=structuredClone(initial);save()}};
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
